@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message du père Noël</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Une seule ambiance, nuit de Noël : colonne étroite centrée, le bouton rouge au milieu, les deux valises côte à côte dessous. */
+  --nuit: #10263b;
+  --nuit-haute: #1b3a57;
+  --neige: #f6f1e7;
+  --rouge: #c8312f;
+  --rouge-fonce: #8f1f22;
+  --or: #f0c36b;
+  --encre: #1d2b38;
+  --titre: "Mountains of Christmas", "Georgia", serif;
+  --texte: "Nunito", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100%;
+  background: linear-gradient(180deg, var(--nuit-haute) 0%, var(--nuit) 55%, #0b1b2b 100%) fixed var(--nuit);
+  color: var(--neige);
+  font-family: var(--texte);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+#neige {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+main {
+  position: relative;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.entete { text-align: center; display: flex; flex-direction: column; gap: 0.5rem; }
+.provenance {
+  margin: 0;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--or);
+}
+h1 {
+  margin: 0;
+  font-family: var(--titre);
+  font-size: clamp(2.3rem, 9vw, 3.2rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0;
+  font-family: var(--titre);
+  font-size: clamp(1.7rem, 6.5vw, 2.1rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  text-align: center;
+}
+.lecteur {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+  border: 2px solid rgba(240, 195, 107, 0.45);
+  border-radius: 1.5rem;
+  background: rgba(11, 27, 43, 0.55);
+}
+#bouton {
+  width: 8.5rem;
+  height: 8.5rem;
+  border: 0.4rem solid var(--neige);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e2514b, var(--rouge) 55%, var(--rouge-fonce));
+  color: var(--neige);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0.6rem 1.4rem rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
+}
+#bouton:active { transform: scale(0.95); }
+#bouton:focus-visible, .valise:focus-visible { outline: 4px solid var(--or); outline-offset: 4px; }
+#bouton svg { width: 3.6rem; height: 3.6rem; fill: currentColor; }
+#bouton .pause { display: none; }
+#bouton[aria-pressed="true"] .lecture { display: none; }
+#bouton[aria-pressed="true"] .pause { display: block; }
+.consigne { margin: 0; font-weight: 800; font-size: 1.25rem; text-align: center; }
+.avance { width: 100%; display: flex; align-items: center; gap: 0.75rem; }
+.piste {
+  flex: 1;
+  height: 0.6rem;
+  border-radius: 1rem;
+  background: rgba(246, 241, 231, 0.2);
+  overflow: hidden;
+}
+#barre { width: 0; height: 100%; border-radius: 1rem; background: var(--or); }
+#temps { font-variant-numeric: tabular-nums; font-size: 0.95rem; font-weight: 700; min-width: 5.5rem; text-align: right; }
+#secours { width: 100%; }
+.choix { display: flex; flex-direction: column; gap: 1rem; }
+.choix p { margin: 0; text-align: center; }
+.valises { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.valise {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.6rem 0.8rem;
+  border: 4px solid transparent;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  color: var(--encre);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+.valise img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 0.8rem; }
+.valise[aria-pressed="true"] { border-color: var(--or); box-shadow: 0 0 0 4px rgba(240, 195, 107, 0.35); }
+.prefere {
+  position: absolute;
+  top: -0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.15rem 0.8rem;
+  border-radius: 1rem;
+  background: var(--rouge);
+  color: var(--neige);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.valise[aria-pressed="true"] .prefere { visibility: visible; }
+.signature { margin: 0; text-align: center; font-family: var(--titre); font-size: 1.6rem; color: var(--or); }
+@media (max-width: 22rem) { .valises { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { #bouton { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="neige" aria-hidden="true"></canvas>
+<main>
+  <header class="entete">
+    <p class="provenance">Courrier du pôle Nord</p>
+    <h1>Elisa, le père Noël a un message pour toi</h1>
+  </header>
+
+  <section class="lecteur" aria-label="Message du père Noël">
+    <button id="bouton" type="button" aria-pressed="false" aria-label="Écouter le message du père Noël">
+      <svg class="lecture" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg>
+      <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+    </button>
+    <p class="consigne" id="consigne">Appuie sur le bouton rouge pour écouter</p>
+    <div class="avance">
+      <div class="piste"><div id="barre"></div></div>
+      <span id="temps">0:00 / 0:58</span>
+    </div>
+    <audio id="message" src="message.mp3" preload="auto"></audio>
+  </section>
+
+  <section class="choix" aria-labelledby="titre-valises">
+    <h2 id="titre-valises">Tes deux valises licorne</h2>
+    <p>Touche celle que tu préfères.</p>
+    <div class="valises">
+      <button class="valise" type="button" aria-pressed="false">
+        <span class="prefere">Ma préférée</span>
+        <img src="valise-1.jpg" alt="Valise ronde blanche en forme de licorne, avec une corne argentée et un arc-en-ciel" width="800" height="800">
+        La licorne blanche
+      </button>
+      <button class="valise" type="button" aria-pressed="false">
+        <span class="prefere">Ma préférée</span>
+        <img src="valise-2.jpg" alt="Valise bleu turquoise à roulettes jaunes en forme de licorne, décorée d'autocollants" width="800" height="800">
+        La licorne bleue
+      </button>
+    </div>
+  </section>
+
+  <p class="signature">Joyeux Noël ! Le père Noël</p>
+</main>
+
+<script>
+const audio = document.getElementById('message');
+const bouton = document.getElementById('bouton');
+const consigne = document.getElementById('consigne');
+const barre = document.getElementById('barre');
+const temps = document.getElementById('temps');
+
+const minutes = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function afficherTemps() {
+  const total = isFinite(audio.duration) ? audio.duration : 58;
+  barre.style.width = (100 * audio.currentTime / total) + '%';
+  temps.textContent = minutes(audio.currentTime) + ' / ' + minutes(total);
+}
+function etat(enLecture, texte) {
+  bouton.setAttribute('aria-pressed', String(enLecture));
+  bouton.setAttribute('aria-label', enLecture ? 'Mettre le message en pause' : 'Écouter le message du père Noël');
+  consigne.textContent = texte;
+}
+bouton.addEventListener('click', () => {
+  if (audio.paused) {
+    audio.play().catch(() => {
+      // Si le navigateur refuse la lecture, on montre son propre lecteur.
+      audio.controls = true;
+      audio.id = 'secours';
+      etat(false, 'Utilise le lecteur ci-dessous pour écouter');
+    });
+  } else {
+    audio.pause();
+  }
+});
+audio.addEventListener('play', () => etat(true, 'Le père Noël te parle…'));
+audio.addEventListener('pause', () => { if (!audio.ended) etat(false, 'Appuie pour continuer'); });
+audio.addEventListener('ended', () => { etat(false, 'Appuie pour réécouter'); audio.currentTime = 0; afficherTemps(); });
+audio.addEventListener('timeupdate', afficherTemps);
+audio.addEventListener('loadedmetadata', afficherTemps);
+
+const valises = [...document.querySelectorAll('.valise')];
+valises.forEach(v => v.addEventListener('click', () => {
+  const dejaChoisie = v.getAttribute('aria-pressed') === 'true';
+  valises.forEach(autre => autre.setAttribute('aria-pressed', 'false'));
+  if (!dejaChoisie) v.setAttribute('aria-pressed', 'true');
+}));
+
+// Neige : quelques flocons lents, coupés si l'appareil demande moins d'animations.
+const toile = document.getElementById('neige');
+const ctx = toile.getContext('2d');
+let flocons = [];
+function dimensionner() {
+  const r = window.devicePixelRatio || 1;
+  toile.width = innerWidth * r;
+  toile.height = innerHeight * r;
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  flocons = Array.from({ length: Math.round(innerWidth / 9) }, () => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    rayon: 1 + Math.random() * 2.4,
+    vitesse: 0.25 + Math.random() * 0.7,
+    phase: Math.random() * 6.28,
+  }));
+}
+function dessiner(t) {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.fillStyle = 'rgba(246, 241, 231, 0.75)';
+  for (const f of flocons) {
+    ctx.beginPath();
+    ctx.arc(f.x + Math.sin(t / 1400 + f.phase) * 8, f.y, f.rayon, 0, 6.2832);
+    ctx.fill();
+  }
+}
+function animer(t) {
+  for (const f of flocons) {
+    f.y += f.vitesse;
+    if (f.y > innerHeight + 4) { f.y = -4; f.x = Math.random() * innerWidth; }
+  }
+  dessiner(t);
+  requestAnimationFrame(animer);
+}
+dimensionner();
+addEventListener('resize', dimensionner);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) dessiner(0);
+else requestAnimationFrame(animer);
+</script>
+</body>
+</html>
