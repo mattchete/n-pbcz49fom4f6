@@ -113,6 +113,7 @@ h2 {
 #barre { width: 0; height: 100%; border-radius: 1rem; background: var(--or); }
 #temps { font-variant-numeric: tabular-nums; font-size: 0.95rem; font-weight: 700; min-width: 5.5rem; text-align: right; }
 #secours { width: 100%; }
+video#message, video#secours { display: block; width: auto; max-width: 100%; max-height: 56vh; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 1rem; background: #000; }
 .choix { display: flex; flex-direction: column; gap: 1rem; }
 .choix p { margin: 0; text-align: center; }
 .valises { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -161,16 +162,16 @@ h2 {
   </header>
 
   <section class="lecteur" aria-label="Message du père Noël">
-    <button id="bouton" type="button" aria-pressed="false" aria-label="Écouter le message du père Noël">
+    <video id="message" src="message.mp4" poster="affiche.jpg" playsinline preload="metadata"></video>
+    <button id="bouton" type="button" aria-pressed="false" aria-label="Voir le message du père Noël">
       <svg class="lecture" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg>
       <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
     </button>
-    <p class="consigne" id="consigne">Appuie sur le bouton rouge pour écouter</p>
+    <p class="consigne" id="consigne">Appuie sur le bouton rouge pour voir le père Noël</p>
     <div class="avance">
       <div class="piste"><div id="barre"></div></div>
       <span id="temps">0:00 / 0:58</span>
     </div>
-    <audio id="message" src="message.mp3" preload="auto"></audio>
   </section>
 
   <section class="choix" aria-labelledby="titre-valises">
@@ -208,7 +209,7 @@ function afficherTemps() {
 }
 function etat(enLecture, texte) {
   bouton.setAttribute('aria-pressed', String(enLecture));
-  bouton.setAttribute('aria-label', enLecture ? 'Mettre le message en pause' : 'Écouter le message du père Noël');
+  bouton.setAttribute('aria-label', enLecture ? 'Mettre le message en pause' : 'Voir le message du père Noël');
   consigne.textContent = texte;
 }
 bouton.addEventListener('click', () => {
@@ -217,7 +218,7 @@ bouton.addEventListener('click', () => {
       // Si le navigateur refuse la lecture, on montre son propre lecteur.
       audio.controls = true;
       audio.id = 'secours';
-      etat(false, 'Utilise le lecteur ci-dessous pour écouter');
+      etat(false, 'Utilise les boutons de la vidéo pour la lancer');
     });
   } else {
     audio.pause();
@@ -225,9 +226,10 @@ bouton.addEventListener('click', () => {
 });
 audio.addEventListener('play', () => etat(true, 'Le père Noël te parle…'));
 audio.addEventListener('pause', () => { if (!audio.ended) etat(false, 'Appuie pour continuer'); });
-audio.addEventListener('ended', () => { etat(false, 'Appuie pour réécouter'); audio.currentTime = 0; afficherTemps(); });
+audio.addEventListener('ended', () => { etat(false, 'Appuie pour revoir'); audio.currentTime = 0; afficherTemps(); });
 audio.addEventListener('timeupdate', afficherTemps);
 audio.addEventListener('loadedmetadata', afficherTemps);
+audio.addEventListener('click', () => { if (!audio.controls) bouton.click(); });
 
 const valises = [...document.querySelectorAll('.valise')];
 valises.forEach(v => v.addEventListener('click', () => {
